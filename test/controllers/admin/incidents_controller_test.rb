@@ -61,6 +61,14 @@ class Admin::IncidentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, incident.updates.count
   end
 
+  test "the rich text editors have a name for screen readers" do
+    # The label points at the hidden input, which left each editor without a name (axe: aria-input-field-name).
+    get new_admin_incident_path
+    assert_select "trix-editor[aria-label=?]", "First update"
+    get admin_incident_path(Incident.open!(title: "Checkout fails", body: "Looking."))
+    assert_select "trix-editor[aria-label=?]", "Message"
+  end
+
   test "index, show, edit, update and destroy" do
     incident = Incident.open!(title: "Checkout fails", body: "Looking.")
 

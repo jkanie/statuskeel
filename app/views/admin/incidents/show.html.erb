@@ -20,7 +20,8 @@
     <%= form.label :status %>
     <%= form.select :status, Incident::STATUSES.map { |status| [ status.humanize, status ] } %>
     <%= form.label :body, "Message" %>
-    <%= form.rich_textarea :body %>
+    <%# The label points at the hidden input, so the editor carries its own name for screen readers. %>
+    <%= form.rich_textarea :body, aria: { label: "Message" } %>
     <%= form.submit "Post update" %>
   <% end %>
 </section>

@@ -10,6 +10,11 @@
   --warn: #c77700;
   --bad: #c62828;
   --none: #c9ced4;
+  /* Text on the colours above: each pair has a contrast of at least 4.5:1 (WCAG 2.2 AA). */
+  --on-accent: #ffffff;
+  --on-good: #ffffff;
+  --on-warn: #1b1f24;
+  --on-bad: #ffffff;
   --radius: 8px;
   color-scheme: light dark;
 }
@@ -26,6 +31,10 @@
     --warn: #f0a33a;
     --bad: #ef5350;
     --none: #3a424b;
+    --on-accent: #111418;
+    --on-good: #111418;
+    --on-warn: #111418;
+    --on-bad: #111418;
   }
 }
 
@@ -65,13 +74,13 @@ code { overflow-wrap: anywhere; }
 .overall {
   display: flex; align-items: center; gap: 10px;
   padding: 14px 16px; margin-bottom: 16px;
-  border-radius: var(--radius); color: #fff; font-size: 1.1rem;
+  border-radius: var(--radius); font-size: 1.1rem;
 }
-.overall .dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; }
-.overall-none { background: var(--good); }
-.overall-minor { background: var(--warn); }
-.overall-major { background: var(--bad); }
-.overall-critical { background: #8e0000; }
+.overall .dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+.overall-none { background: var(--good); color: var(--on-good); }
+.overall-minor { background: var(--warn); color: var(--on-warn); }
+.overall-major { background: var(--bad); color: var(--on-bad); }
+.overall-critical { background: #8e0000; color: #ffffff; }
 
 .incident-active { border-left: 4px solid var(--warn); }
 .incident-active.impact-major, .incident-active.impact-critical { border-left-color: var(--bad); }
@@ -115,9 +124,9 @@ input, select, textarea, trix-editor {
 }
 input[type=submit], button, .button {
   font: inherit; cursor: pointer; display: inline-block; text-decoration: none;
-  background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px;
+  background: var(--accent); color: var(--on-accent); border: 0; border-radius: 6px; padding: 8px 14px;
 }
-.danger { background: var(--bad); }
+.danger { background: var(--bad); color: var(--on-bad); }
 .link-button { background: none; color: var(--accent); padding: 0; }
 
 .admin-bar {

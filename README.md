@@ -202,7 +202,7 @@ In development, the Action Mailbox conductor at http://localhost:3000/rails/cond
 ## Tests
 
 ```sh
-bin/rails test           # 156 runs, 854 assertions, 0 failures
+bin/rails test           # 157 runs, 858 assertions, 0 failures
 bin/rails test:system    # 2 runs, 11 assertions, 0 failures
 bin/rubocop              # 107 files inspected, no offenses detected
 bin/brakeman --no-pager  # 0 security warnings

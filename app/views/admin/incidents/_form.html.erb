@@ -23,7 +23,8 @@
 
   <% unless incident.persisted? %>
     <%= form.label :body, "First update" %>
-    <%= form.rich_textarea :body, value: params.dig(:incident, :body) %>
+    <%# The label points at the hidden input, so the editor carries its own name for screen readers. %>
+    <%= form.rich_textarea :body, value: params.dig(:incident, :body), aria: { label: "First update" } %>
   <% end %>
 
   <%= form.submit incident.persisted? ? "Save incident" : "Open incident" %>
