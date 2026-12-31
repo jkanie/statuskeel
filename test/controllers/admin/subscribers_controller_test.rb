@@ -79,6 +79,13 @@ class Admin::SubscribersControllerTest < ActionDispatch::IntegrationTest
       assert_equal "email_address,confirmed_at,subscribed_at\n", response.body
     end
 
+    # The subscribe form takes such an address. A spreadsheet would read it as a formula.
+    formula = Subscriber.create!(email_address: "=1+2@example.com")
+    get admin_subscribers_path(format: :csv, q: "example.com")
+    assert_includes response.body, "\n'=1+2@example.com,,"
+    assert_not_includes response.body, "\n=1+2"
+    assert_equal "=1+2@example.com", formula.reload.email_address
+
     get admin_subscribers_path, params: { state: "waiting", q: "MAYBE" }
     assert_select "a[href=?]", admin_subscribers_path(format: :csv, state: "waiting", q: "MAYBE"),
                   text: "Down-load this list as CSV"

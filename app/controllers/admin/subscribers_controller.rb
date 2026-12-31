@@ -32,8 +32,15 @@ class Admin::SubscribersController < Admin::BaseController
     # no double quote, no line break in an address, so no field needs quotes.
     def csv(subscribers)
       rows = subscribers.map do |subscriber|
-        [ subscriber.email_address, subscriber.confirmed_at&.utc&.iso8601, subscriber.created_at.utc.iso8601 ].join(",")
+        [ csv_text(subscriber.email_address), subscriber.confirmed_at&.utc&.iso8601,
+          subscriber.created_at.utc.iso8601 ].join(",")
       end
       [ "email_address,confirmed_at,subscribed_at", *rows ].join("\n") + "\n"
+    end
+
+    # Anyone may subscribe, and an address may start with = + - (such as =1+2@example.com), which a spreadsheet
+    # reads as a formula. Such a field gets a ' in front, as OWASP's CSV injection page advises.
+    def csv_text(value)
+      value.match?(/\A[=+\-@\t\r\n]/) ? "'#{value}" : value
     end
 end
