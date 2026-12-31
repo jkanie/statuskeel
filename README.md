@@ -4,6 +4,10 @@
 
 statuskeel is an open-source status page with uptime checks, built on Ruby on Rails 8.1. It checks your URLs on a schedule and opens an incident when a check fails a set number of times in a row. The public page shows the result and updates live in the browser with no page re-load.
 
+![The public status page: 3 monitors with 90 days of uptime bars, and 1 resolved incident](docs/images/status-page.png)
+
+The public page on the made-up sample data from `db/seeds.rb`, with 90 days of uptime history added.
+
 It is for small teams and open-source projects that want a self-hosted status page on 1 server with no services beyond SQLite.
 
 ## Features
