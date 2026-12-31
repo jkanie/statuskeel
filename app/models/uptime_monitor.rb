@@ -20,6 +20,8 @@ class UptimeMonitor < ApplicationRecord
   validates :expected_status_min, :expected_status_max, numericality: { only_integer: true, in: 100..599 }
   validates :failure_threshold, numericality: { only_integer: true, in: 1..20 }
   validates :keyword, length: { maximum: 200 }
+  # A form sends 0 or 1. A blank value would reach the NOT NULL column and fail with 500.
+  validates :active, inclusion: { in: [ true, false ], message: "must be on or off" }
   validate :url_is_public_http
   validate :expected_statuses_are_ordered
 

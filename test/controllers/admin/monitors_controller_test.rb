@@ -112,6 +112,19 @@ class Admin::MonitorsControllerTest < ActionDispatch::IntegrationTest
                  [ monitor.interval_seconds, monitor.timeout_seconds, monitor.expected_statuses, monitor.keyword, monitor.failure_threshold ]
   end
 
+  test "create refuses a NUL character and a blank active" do
+    fields = { name: "Shop", url: "https://shop.example.com", interval_seconds: 120, timeout_seconds: 5,
+               expected_status_min: 200, expected_status_max: 299, keyword: "", failure_threshold: 3, active: "1" }
+    # Each of these gave 500 before.
+    [ { name: "Sh\0op" }, { keyword: "Add\0" }, { active: "" } ].each do |change|
+      assert_no_difference -> { UptimeMonitor.count } do
+        post admin_monitors_path, params: { uptime_monitor: fields.merge(change) }
+      end
+      assert_response :unprocessable_entity
+    end
+    assert_select "li", "Active must be on or off"
+  end
+
   test "create refuses a private target (SSRF)" do
     assert_no_difference -> { UptimeMonitor.count } do
       post admin_monitors_path, params: { uptime_monitor: { name: "Metadata", url: "http://169.254.169.254/latest/meta-data/" } }

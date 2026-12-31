@@ -49,6 +49,18 @@ class Admin::IncidentsControllerTest < ActionDispatch::IntegrationTest
     assert incident.reload.investigating?
   end
 
+  test "an update with no status or an unknown one is refused" do
+    incident = Incident.open!(title: "Checkout fails", body: "Looking.")
+    [ "", "sideways" ].each do |status|
+      post admin_incident_updates_path(incident), params: { incident_update: { status:, body: "Still looking." } }
+      assert_response :unprocessable_entity
+      assert_select ".flash-alert", /Status is not included in the list/
+      assert_select "p.muted", /Investigating/
+    end
+    assert incident.reload.investigating?
+    assert_equal 1, incident.updates.count
+  end
+
   test "index, show, edit, update and destroy" do
     incident = Incident.open!(title: "Checkout fails", body: "Looking.")
 

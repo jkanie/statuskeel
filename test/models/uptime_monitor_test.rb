@@ -71,6 +71,13 @@ class UptimeMonitorTest < ActiveSupport::TestCase
     assert_includes monitor.errors[:expected_status_max], "must be at least the minimum"
   end
 
+  test "refuses a NUL character in any text" do
+    monitor = build(name: "Sh\0op", keyword: "a\0")
+    assert_not monitor.valid?
+    assert_includes monitor.errors[:name], "must not hold a NUL character"
+    assert_includes monitor.errors[:keyword], "must not hold a NUL character"
+  end
+
   test "a blank keyword is stored as nil" do
     assert_nil build(keyword: "").keyword
   end
