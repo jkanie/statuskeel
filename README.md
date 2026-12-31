@@ -60,7 +60,7 @@ The monitor model is called `UptimeMonitor` because Ruby already defines a `Moni
 
 | Part | Version |
 | --- | --- |
-| Ruby | 4.0.9 |
+| Ruby | 4.0.10 |
 | Rails | 8.1.4.1 |
 | Bundler | 4.0.20 |
 | sqlite3 gem | 2.10.2 |
@@ -71,20 +71,20 @@ The monitor model is called `UptimeMonitor` because Ruby already defines a `Moni
 | stimulus-rails | 1.3.4 |
 | importmap-rails | 2.2.3 |
 | Propshaft | 1.3.2 |
-| Puma | 8.0.2 |
-| Kamal | 2.12.0 |
+| Puma | 8.2.1 |
+| Kamal | 2.13.0 |
 | Thruster | 0.1.27 |
 | Capybara | 3.40.0 |
 | Cuprite (Ferrum) | 0.20.1 |
 | WebMock | 3.34.0 |
 | Minitest | 6.1.0 |
-| Brakeman | 8.1.0 |
+| Brakeman | 8.1.1 |
 | RuboCop Rails Omakase | 1.1.0 |
 | bundler-audit | 0.9.3 |
 
 ## Set-up
 
-You need Ruby 4.0.9 (see `.ruby-version`). The sqlite3 gem brings its own SQLite library. The system tests also need Chrome or Chromium.
+You need Ruby 4.0.10 (see `.ruby-version`). The sqlite3 gem brings its own SQLite library. The system tests also need Chrome or Chromium.
 
 ```sh
 git clone https://github.com/jkanie/statuskeel.git
@@ -196,16 +196,16 @@ In development, the Action Mailbox conductor at http://localhost:3000/rails/cond
 ## Tests
 
 ```sh
-bin/rails test           # 120 runs, 497 assertions, 0 failures
+bin/rails test           # 153 runs, 821 assertions, 0 failures
 bin/rails test:system    # 2 runs, 11 assertions, 0 failures
-bin/rubocop              # 103 files inspected, no offenses detected
+bin/rubocop              # 107 files inspected, no offenses detected
 bin/brakeman --no-pager  # 0 security warnings
 bin/importmap audit      # No vulnerable packages found
 bin/bundler-audit        # No vulnerabilities found
 bin/ci                   # runs all of the above plus the seeds
 ```
 
-The counts are from a run on Linux with Ruby 4.0.9. Outbound HTTP is stubbed with WebMock and DNS answers are made up in `test/test_helper.rb`, so the tests do not reach the network.
+The counts are from a run on Linux with Ruby 4.0.10. Outbound HTTP is stubbed with WebMock and DNS answers are made up in `test/test_helper.rb`, so the tests do not reach the network.
 
 The system tests drive headless Chrome with Cuprite over the DevTools protocol, so no chromedriver is needed. They use the Chrome on the `PATH`, or the binary in `BROWSER_PATH`. 1 of them opens the public page and fails a monitor twice, then lets the monitor recover. After each step it checks the banner, the monitor row, the incident lists. At the end it checks that the page did not re-load.
 
