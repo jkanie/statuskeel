@@ -1,5 +1,7 @@
 # statuskeel
 
+[![CI](https://github.com/jkanie/statuskeel/actions/workflows/ci.yml/badge.svg)](https://github.com/jkanie/statuskeel/actions/workflows/ci.yml)
+
 statuskeel is an open-source status page with uptime checks, built on Ruby on Rails 8.1. It checks your URLs on a schedule and opens an incident when a check fails a set number of times in a row. The public page shows the result and updates live in the browser with no page re-load.
 
 It is for small teams and open-source projects that want a self-hosted status page on 1 server with no services beyond SQLite.
@@ -210,6 +212,8 @@ The counts are from a run on Linux with Ruby 4.0.10. Outbound HTTP is stubbed wi
 The system tests drive headless Chrome with Cuprite over the DevTools protocol, so no chromedriver is needed. They use the Chrome on the `PATH`, or the binary in `BROWSER_PATH`. 1 of them opens the public page and fails a monitor twice, then lets the monitor recover. After each step it checks the banner, the monitor row, the incident lists. At the end it checks that the page did not re-load.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same checks in 5 jobs: `scan_ruby`, `scan_js`, `lint`, `test`, `system-test`.
+
+Besides pushes and pull requests, GitHub Actions runs the CI work-flow every Monday at 10:13 UTC. A break that comes from a new release of a tool, a package, the runner image then shows within a week, with no push needed.
 
 ## Licence
 
