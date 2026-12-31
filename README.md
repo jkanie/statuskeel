@@ -69,7 +69,7 @@ The monitor model is called `UptimeMonitor` because Ruby already defines a `Moni
 | Ruby | 4.0.10 |
 | Rails | 8.1.4.1 |
 | Bundler | 4.0.20 |
-| sqlite3 gem | 2.10.2 |
+| sqlite3 gem | 2.12.0 |
 | Solid Queue | 1.7.2 |
 | Solid Cache | 1.0.10 |
 | Solid Cable | 4.1.0 |
@@ -79,10 +79,10 @@ The monitor model is called `UptimeMonitor` because Ruby already defines a `Moni
 | Propshaft | 1.3.2 |
 | Puma | 8.2.1 |
 | Kamal | 2.13.0 |
-| Thruster | 0.1.27 |
+| Thruster | 0.1.30 |
 | Capybara | 3.40.0 |
-| Cuprite (Ferrum) | 0.20.1 |
-| WebMock | 3.34.0 |
+| Cuprite (Ferrum) | 1.0 (1.0.0) |
+| WebMock | 6.0.0 |
 | Minitest | 6.1.0 |
 | Brakeman | 8.1.1 |
 | RuboCop Rails Omakase | 1.1.0 |
