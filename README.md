@@ -33,6 +33,7 @@ It is for small teams and open-source projects that want a self-hosted status pa
 - An Atom feed of the newest 50 incident updates at `/incidents.atom`, for feed readers and for team messaging apps that post new feed entries. The public page links to it in its `<head>` and its footer. It sends an ETag. A reader that sends it back in `If-None-Match` gets 304 Not Modified, with no body, until an entry changes.
 - Server-side request forgery guard: addresses in private, loopback, link-local, reserved ranges are refused at save time and again at check time (also after DNS changes and redirects), unless `ALLOW_PRIVATE_TARGETS` is on.
 - Admin sign-in with the Rails 8 authentication generator. There is no public sign-up.
+- A `Content-Security-Policy` header on every response (`config/initializers/content_security_policy.rb`). Scripts run only from this app, and the inline importmap script carries a new nonce on each response. Any other inline script is refused, such as 1 that a bug in the HTML clean-up of an incident update would let through. No site can frame the pages, this 1 included (`frame-ancestors 'none'`), and forms post only back to this app. Styles keep `'unsafe-inline'`, because Trix and the Turbo progress bar add `<style>` elements while the page runs.
 - Deploys to 1 server with Kamal 2. Secrets come from the environment, never from the repo.
 
 ## Rails parts in use
@@ -203,8 +204,8 @@ In development, the Action Mailbox conductor at http://localhost:3000/rails/cond
 
 ```sh
 bin/rails test           # 157 runs, 858 assertions, 0 failures
-bin/rails test:system    # 2 runs, 11 assertions, 0 failures
-bin/rubocop              # 107 files inspected, no offenses detected
+bin/rails test:system    # 4 runs, 33 assertions, 0 failures
+bin/rubocop              # 108 files inspected, no offenses detected
 bin/brakeman --no-pager  # 0 security warnings
 bin/importmap audit      # No vulnerable packages found
 bin/bundler-audit        # No vulnerabilities found
@@ -213,7 +214,7 @@ bin/ci                   # runs all of the above plus the seeds
 
 The counts are from a run on Linux with Ruby 4.0.10. Outbound HTTP is stubbed with WebMock and DNS answers are made up in `test/test_helper.rb`, so the tests do not reach the network.
 
-The system tests drive headless Chrome with Cuprite over the DevTools protocol, so no chromedriver is needed. They use the Chrome on the `PATH`, or the binary in `BROWSER_PATH`. 1 of them opens the public page and fails a monitor twice, then lets the monitor recover. After each step it checks the banner, the monitor row, the incident lists. At the end it checks that the page did not re-load.
+The system tests drive headless Chrome with Cuprite over the DevTools protocol, so no chromedriver is needed. They use the Chrome on the `PATH`, or the binary in `BROWSER_PATH`. 1 of them opens the public page and fails a monitor twice, then lets the monitor recover. After each step it checks the banner, the monitor row, the incident lists. At the end it checks that the page did not re-load. Another 1 signs in, moves through the admin pages, opens an incident with the Trix editor, and fails on the 1st `securitypolicyviolation` event that Chrome fires, such that a change that needs a wider policy shows up as a failed test instead of a broken page.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same checks in 5 jobs: `scan_ruby`, `scan_js`, `lint`, `test`, `system-test`. The jobs get a token that can only read the repository (`permissions: contents: read`), because no job writes to it.
 
