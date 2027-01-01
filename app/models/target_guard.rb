@@ -7,10 +7,15 @@ require "socket"
 class TargetGuard
   class Refused < StandardError; end
 
+  # Private, loopback, link-local, documentation, reserved ranges from IANA's
+  # special-purpose registries, plus multicast: the same list as flagken's and
+  # eventken's.
   BLOCKED_RANGES = %w[
     0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12
-    192.0.0.0/24 192.168.0.0/16 198.18.0.0/15 224.0.0.0/4 240.0.0.0/4
-    ::/96 64:ff9b:1::/48 fc00::/7 fe80::/10 fec0::/10 ff00::/8
+    192.0.0.0/24 192.0.2.0/24 192.88.99.0/24 192.168.0.0/16 198.18.0.0/15
+    198.51.100.0/24 203.0.113.0/24 224.0.0.0/4 240.0.0.0/4
+    ::/96 64:ff9b:1::/48 100::/64 100:0:0:1::/64 2001::/23 2001:db8::/32
+    3fff::/20 5f00::/16 fc00::/7 fe80::/10 fec0::/10 ff00::/8
   ].map { |range| IPAddr.new(range) }.freeze
 
   # IPv6 prefixes that carry an IPv4 address, with the bit where it starts. A

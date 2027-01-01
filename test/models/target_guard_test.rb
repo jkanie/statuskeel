@@ -26,8 +26,16 @@ class TargetGuardTest < ActiveSupport::TestCase
     end
   end
 
+  test "refuses documentation, discard, dummy, SRv6 and IETF protocol addresses" do
+    # IANA lists each of these ranges as not globally reachable.
+    %w[192.0.2.10 192.88.99.1 198.51.100.7 203.0.113.9 100::1 100:0:0:1::5 2001::1 2001:db8::1
+       3fff::1 5f00::1].each do |address|
+      assert TargetGuard.blocked?(address), "#{address} should be blocked"
+    end
+  end
+
   test "accepts public addresses" do
-    %w[93.184.215.14 8.8.8.8 203.0.113.10 2606:4700::1111].each do |address|
+    %w[93.184.215.14 8.8.8.8 2606:4700::1111].each do |address|
       assert_not TargetGuard.blocked?(address), "#{address} should be allowed"
     end
   end
@@ -47,7 +55,7 @@ class TargetGuardTest < ActiveSupport::TestCase
   end
 
   test "resolve! returns the addresses of a public host" do
-    assert_equal [ "203.0.113.10" ], TargetGuard.resolve!("example.com")
+    assert_equal [ "93.184.215.14" ], TargetGuard.resolve!("example.com")
   end
 
   test "ALLOW_PRIVATE_TARGETS lets private addresses through" do

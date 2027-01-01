@@ -8,14 +8,14 @@ require_relative "test_helpers/session_test_helper"
 # Tests never reach the network. System tests still talk to their own local server.
 WebMock.disable_net_connect!(allow_localhost: true)
 
-# Made-up DNS for tests: every name resolves to a documentation address (RFC 5737)
-# unless a test lists it here.
+# Made-up DNS for tests: every name resolves to 93.184.215.14, a public address,
+# unless a test lists it here. A documentation address (RFC 5737) would be refused.
 TEST_DNS = {
   "intranet.example.com" => [ "10.0.0.5" ],
   "metadata.example.com" => [ "169.254.169.254" ],
   "nowhere.example.com" => []
 }.freeze
-TargetGuard.resolver = ->(host) { TEST_DNS.fetch(host, [ "203.0.113.10" ]) }
+TargetGuard.resolver = ->(host) { TEST_DNS.fetch(host, [ "93.184.215.14" ]) }
 
 module ActiveSupport
   class TestCase
