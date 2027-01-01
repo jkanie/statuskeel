@@ -92,6 +92,19 @@ class Admin::MonitorsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p.muted", text: "No paused monitor's name or URL holds \"api\"."
   end
 
+  test "index finds a monitor by its own name when the name has letters past A to Z" do
+    UptimeMonitor.create!(name: "Éclair API", url: "https://example.com/eclair", interval_seconds: 60)
+
+    # Ruby's downcase made the text éclair, while SQLite's LOWER() kept the name's É, so the name's own text found
+    # nothing. Only A to Z are folded now, on both sides.
+    get admin_monitors_path(q: "Éclair")
+    assert_select "td a", text: "Éclair API"
+    get admin_monitors_path(q: "ÉCLAIR api")
+    assert_select "td a", text: "Éclair API"
+    get admin_monitors_path(q: "éclair")
+    assert_select "table", 0
+  end
+
   test "index has no counts when there is no monitor" do
     UptimeMonitor.destroy_all
     get admin_monitors_path

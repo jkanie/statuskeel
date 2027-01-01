@@ -174,6 +174,18 @@ class Admin::IncidentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Show all", count: 0
   end
 
+  test "finds an incident by its own title when the title has letters past A to Z" do
+    Incident.open!(title: "Échec de paiement", body: "Looking.")
+
+    get admin_incidents_path, params: { q: "Échec" }
+    assert_select "tbody tr", 1
+    assert_select "tbody a", "Échec de paiement"
+    get admin_incidents_path, params: { q: "ÉCHEC DE" }
+    assert_select "tbody tr", 1
+    get admin_incidents_path, params: { q: "échec" }
+    assert_select "tbody tr", 0
+  end
+
   test "finds incidents by title, with the other filters" do
     website = uptime_monitors(:website)
     Incident.open!(title: "Site down", body: "Looking.", impact: :major, uptime_monitor: website)

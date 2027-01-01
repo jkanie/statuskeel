@@ -14,10 +14,11 @@ class Admin::MonitorsController < Admin::BaseController
     elsif @state
       @monitors = @monitors.active.where(status: @state)
     end
-    # ?q= keeps the monitors whose name or URL holds the text, in any case, as the subscriber search does.
+    # ?q= keeps the monitors whose name or URL holds the text, in any case of A to Z. SQLite's LOWER() folds A to Z
+    # only, so the text is folded the same way: with downcase, ?q=Éclair found no name Éclair.
     @query = params[:q].to_s.strip
     if @query.present?
-      like = "%#{UptimeMonitor.sanitize_sql_like(@query.downcase, "!")}%"
+      like = "%#{UptimeMonitor.sanitize_sql_like(@query.downcase(:ascii), "!")}%"
       @monitors = @monitors.where("LOWER(name) LIKE :like ESCAPE '!' OR LOWER(url) LIKE :like ESCAPE '!'", like:)
     end
   end
