@@ -31,7 +31,7 @@ It is for small teams and open-source projects that want a self-hosted status pa
 - Incidents by e-mail (Action Mailbox): an admin's e-mail to `incidents@` opens an incident, a reply to `incident+<id>@` adds an update. A reply that starts with a line such as `status: resolved` also sets the status. Mail from other senders is bounced.
 - `/status.json` for scripts and an SVG badge per monitor at `/badge/<id>.svg` for READMEs. The badge shows the 90-day uptime, or the last 30 or 7 days with `?days=30` or `?days=7` (any other value answers 400). Each monitor in the JSON carries its uptime over the last 90, 30, 7 days (`null` when those days hold no check). The JSON also lists the open incidents with their updates, plus the incidents resolved in the last 14 days (the 5 most recent, as on the page), each with `resolved_at` and `duration_seconds`. Caches may keep the JSON, the badges, the feed for 1 minute, while the HTML page stays private since it holds the subscribe form.
 - An Atom feed of the newest 50 incident updates at `/incidents.atom`, for feed readers and for team messaging apps that post new feed entries. The public page links to it in its `<head>` and its footer. It sends an ETag. A reader that sends it back in `If-None-Match` gets 304 Not Modified, with no body, until an entry changes.
-- Server-side request forgery guard: addresses in private, loopback, link-local, reserved ranges are refused at save time and again at check time (also after DNS changes and redirects), unless `ALLOW_PRIVATE_TARGETS` is on.
+- Server-side request forgery guard: addresses in private, loopback, link-local, reserved ranges are refused at save time and again at check time (also after DNS changes and redirects), unless `ALLOW_PRIVATE_TARGETS` is on. An IPv6 address that carries an IPv4 address through a NAT64 gateway (`64:ff9b::/96`, as DNS64 gives in an IPv6-only network) or 6to4 (`2002::/16`) is judged by the IPv4 address inside it, so `64:ff9b::a00:5` counts as `10.0.0.5`.
 - Admin sign-in with the Rails 8 authentication generator. There is no public sign-up.
 - A `Content-Security-Policy` header on every response (`config/initializers/content_security_policy.rb`). Scripts run only from this app, and the inline importmap script carries a new nonce on each response. Any other inline script is refused, such as 1 that a bug in the HTML clean-up of an incident update would let through. No site can frame the pages, this 1 included (`frame-ancestors 'none'`), and forms post only back to this app. Styles keep `'unsafe-inline'`, because Trix and the Turbo progress bar add `<style>` elements while the page runs.
 - Deploys to 1 server with Kamal 2. Secrets come from the environment, never from the repo.
@@ -203,7 +203,7 @@ In development, the Action Mailbox conductor at http://localhost:3000/rails/cond
 ## Tests
 
 ```sh
-bin/rails test           # 157 runs, 858 assertions, 0 failures
+bin/rails test           # 159 runs, 873 assertions, 0 failures
 bin/rails test:system    # 4 runs, 33 assertions, 0 failures
 bin/rubocop              # 108 files inspected, no offenses detected
 bin/brakeman --no-pager  # 0 security warnings
